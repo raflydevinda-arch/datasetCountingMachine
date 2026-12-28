@@ -1,16 +1,23 @@
-# GCD of Peak Intervals (Qt desktop app, C++)
+# GCD of Peak Intervals (Streamlit app)
 
-## Build (Qt 6 + CMake)
-1. Install Qt 6 with the **Qt Charts** module (Qt online installer -> tick "Qt Charts"), plus Qt Creator.
-2. Qt Creator: File -> Open File or Project -> choose `CMakeLists.txt` -> Configure -> Run.
-   (Command line: `cmake -S . -B build && cmake --build build`, then run `build/gcdapp`.)
+Iterative vs recursive Euclidean algorithm applied to the gaps between weather peaks.
 
-## How to use
-1. Tab 1: pick a CSV, check the date/value columns, choose average/max/sum per day, **Load data**, then **Find peaks**.
-2. Tab 2: **Calculate GCD** - runs the iterative and the recursive Euclidean algorithm on the peak intervals.
-3. Tab 3: **Run benchmark** - 3 experiments with graphs; **Save results as CSV** for your report.
+## Files (keep them in the repository root)
+- `app.py` – the app (both GCD functions, peak detection, benchmark, charts)
+- `sample_data.py` – reference results measured with the C++ desktop program
+- `requirements.txt` – Python packages
+- `.streamlit/config.toml` – dark green theme colors (must stay at this path in the repo root)
+- `weatherHistory.csv` – optional dataset; if present the app loads it automatically
 
-## Files
-- core.h / core.cpp : all logic in plain C++ (linked lists, arrays, loops, recursion, benchmark). No Qt.
-- mainwindow.h / .cpp, main.cpp : the window (buttons, table, charts).
-- CMakeLists.txt : core.cpp is compiled with optimization OFF so the recursion is not turned into a loop.
+## Run locally
+    pip install -r requirements.txt
+    streamlit run app.py
+
+## Deploy on Streamlit Community Cloud
+1. Push these files to a public GitHub repository.
+2. Go to https://share.streamlit.io and sign in with GitHub.
+3. Click **Create app** > deploy from an existing repository.
+4. Choose the repository, branch `main`, main file path `app.py`, then **Deploy**.
+5. After a few minutes the app is live at `https://<your-app-name>.streamlit.app`.
+
+Free apps go to sleep after a period of inactivity; opening the link and clicking the wake-up button restarts it.

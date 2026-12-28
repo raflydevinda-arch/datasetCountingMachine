@@ -1,0 +1,5 @@
+C:/AKAproject/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/CMakeFiles/gcdapp.dir
+C:/AKAproject/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/CMakeFiles/edit_cache.dir
+C:/AKAproject/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/CMakeFiles/rebuild_cache.dir
+C:/AKAproject/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/CMakeFiles/gcdapp_autogen_timestamp_deps.dir
+C:/AKAproject/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/CMakeFiles/gcdapp_autogen.dir

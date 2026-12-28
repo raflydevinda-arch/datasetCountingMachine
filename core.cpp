@@ -10,7 +10,7 @@ using namespace std;
 
 // =====================================================================
 //  PART 1: THE TWO EUCLIDEAN ALGORITHMS
-// =====================================================================
+// ==============================================
 long long gcdIterative(long long a, long long b) {
     while (b != 0) {
         long long r = a % b;
