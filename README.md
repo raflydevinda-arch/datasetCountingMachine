@@ -6,7 +6,6 @@ Iterative vs recursive Euclidean algorithm applied to the gaps between weather p
 - `app.py` – the app (both GCD functions, peak detection, benchmark, charts)
 - `sample_data.py` – reference results measured with the C++ desktop program
 - `requirements.txt` – Python packages
-- `.streamlit/config.toml` – dark green theme colors (must stay at this path in the repo root)
 - `weatherHistory.csv` – optional dataset; if present the app loads it automatically
 
 ## Run locally

@@ -15,86 +15,7 @@ import streamlit as st
 
 from sample_data import BENCH, PEAKS
 
-st.set_page_config(page_title="GCD of Peak Intervals", page_icon="🌿", layout="wide",
-                   initial_sidebar_state="collapsed")
-
-# ---------- dark green theme ----------
-GREEN, AMBER, RED, MUTED = "#3ddc84", "#f5c542", "#ff6b6b", "#8fb8a0"
-PANEL = "#0a2417"
-plt.rcParams.update({
-    "figure.facecolor": PANEL, "axes.facecolor": PANEL, "axes.edgecolor": "#2c6b47",
-    "axes.labelcolor": "#cfe9da", "axes.titlecolor": "#e6f5ec", "text.color": "#e6f5ec",
-    "xtick.color": "#9fc7b0", "ytick.color": "#9fc7b0", "grid.color": "#1f5a3b",
-    "legend.facecolor": "#0f3320", "legend.edgecolor": "#2c6b47",
-})
-
-st.markdown("""
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap');
-html, body, [class*="css"], .stApp { font-family: 'Space Grotesk', system-ui, sans-serif; }
-.stApp {
-  background:
-    radial-gradient(900px 480px at 50% -120px, rgba(61,220,132,.20), transparent 70%),
-    radial-gradient(600px 400px at 100% 100%, rgba(61,220,132,.07), transparent 70%),
-    #04120b;
-}
-[data-testid="stHeader"], [data-testid="stSidebar"], [data-testid="collapsedControl"],
-[data-testid="stSidebarCollapsedControl"], footer { display: none !important; }
-.block-container { max-width: 1080px; padding-top: 2.2rem; }
-
-/* hero */
-.hero { text-align: center; margin: 0 0 1.4rem 0; }
-.hero .eyebrow { display: inline-flex; align-items: center; gap: 8px; letter-spacing: .22em; font-size: .72rem;
-  text-transform: uppercase; color: #3ddc84; border: 1px solid #1d5a3a; border-radius: 999px; padding: 5px 14px;
-  background: rgba(61,220,132,.07); }
-.hero .dot { width: 7px; height: 7px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 10px #3ddc84;
-  animation: pulse 1.8s infinite; }
-@keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .3 } }
-.hero h1 { font-size: 2.9rem; line-height: 1.1; margin: 16px 0 10px 0; font-weight: 700; letter-spacing: -.02em;
-  background: linear-gradient(90deg, #e6f5ec 0%, #3ddc84 60%, #a7f3c4 100%); -webkit-background-clip: text;
-  background-clip: text; color: transparent; }
-.hero p { color: #8fb8a0; max-width: 640px; margin: 0 auto; }
-.hero .formula { margin-top: 16px; font-family: ui-monospace, Consolas, monospace; color: #a7f3c4; font-size: .95rem; }
-.hero .formula span { border: 1px dashed #1d5a3a; border-radius: 8px; padding: 4px 12px; background: rgba(61,220,132,.05); }
-
-/* control panel */
-.panel-title { text-align: center; letter-spacing: .2em; text-transform: uppercase; font-size: .72rem; color: #3ddc84; margin-bottom: 6px; }
-div[data-testid="stVerticalBlockBorderWrapper"] { border-color: #1d5a3a !important; border-radius: 18px !important;
-  background: linear-gradient(160deg, rgba(15,51,32,.75), rgba(10,36,23,.75)); }
-[data-testid="stRadio"] { display: flex; flex-direction: column; align-items: center; width: 100% !important; }
-[role="tab"] [class*="SelectionIndicator"] { display: none !important; }
-[data-testid="stElementContainer"]:has([data-testid="stRadio"]) { width: 100% !important; }
-[data-testid="stRadioGroup"] { justify-content: center !important; width: 100% !important; }
-[role="radiogroup"] { justify-content: center; }
-[role="tab"]::after, [role="tab"]::before, [role="tablist"]::after, [role="tablist"]::before { display: none !important; }
-[role="tab"] { box-shadow: none !important; }
-[data-testid="stWidgetLabel"] { justify-content: center; text-align: center; }
-
-/* centered pill menu (works with both old and new Streamlit tab markup) */
-[role="tablist"] { justify-content: center; flex-wrap: wrap; gap: 8px; border-bottom: none !important;
-  background: rgba(10,36,23,.8); border: 1px solid #1d5a3a; border-radius: 999px; padding: 6px;
-  width: fit-content; max-width: 100%; margin: 22px auto 10px auto !important; }
-[role="tab"] { border-radius: 999px !important; padding: 8px 22px !important; height: auto !important;
-  color: #9fc7b0 !important; background: transparent; border: none !important; }
-[role="tab"] p { color: inherit !important; margin: 0; }
-[role="tab"][aria-selected="true"] { background: #3ddc84 !important; color: #04120b !important; font-weight: 700; }
-[data-baseweb="tab-highlight"], [data-baseweb="tab-border"], [data-testid="stTabsHighlight"] { display: none !important; }
-
-/* cards, buttons, tables */
-[data-testid="stMetric"] { background: linear-gradient(160deg, #0f3320, #0a2417); border: 1px solid #1d5a3a;
-  border-radius: 16px; padding: 14px 18px; text-align: center; box-shadow: 0 0 24px rgba(61,220,132,.07); }
-[data-testid="stMetricLabel"] { justify-content: center; color: #8fb8a0; }
-[data-testid="stMetricValue"] { justify-content: center; color: #3ddc84; }
-[data-testid="stMetricDelta"] { justify-content: center; color: #8fb8a0 !important; }
-.stButton button, .stDownloadButton button { background: #3ddc84; color: #04120b; font-weight: 700; border: none;
-  border-radius: 999px; padding: 8px 26px; }
-.stButton button:hover, .stDownloadButton button:hover { background: #a7f3c4; color: #04120b; }
-h2, h3 { text-align: center; color: #e6f5ec; }
-hr { border-color: #1d5a3a !important; }
-.foot { text-align: center; color: #5f8a72; font-size: .8rem; margin-top: 36px; }
-@media (max-width: 640px) { .hero h1 { font-size: 2rem; } [role="tab"] { padding: 6px 14px !important; } }
-</style>
-""", unsafe_allow_html=True)
+st.set_page_config(page_title="GCD of Peak Intervals", page_icon="📈", layout="wide")
 BUNDLED = "weatherHistory.csv"          # optional: put this file next to app.py
 
 
@@ -253,8 +174,8 @@ def bench_python():
 
 def bench_chart(df, title, xlabel, logx=False):
     fig, ax = plt.subplots(figsize=(6, 3.4))
-    ax.plot(df["param"], df["iter_ns"], "o-", label="Iterative", color=GREEN)
-    ax.plot(df["param"], df["rec_ns"], "s--", label="Recursive", color=AMBER)
+    ax.plot(df["param"], df["iter_ns"], "o-", label="Iterative", color="#2a7ae4")
+    ax.plot(df["param"], df["rec_ns"], "s--", label="Recursive", color="#e8833a")
     if logx:
         ax.set_xscale("log")
     ax.set_title(title)
@@ -268,30 +189,24 @@ def bench_chart(df, title, xlabel, logx=False):
     plt.close(fig)
 
 
+
 # =====================================================================
 #  SIDEBAR: data source and settings
 # =====================================================================
-st.markdown("""
-<div class="hero">
-  <span class="eyebrow"><span class="dot"></span>Iterative vs Recursive</span>
-  <h1>GCD of Peak Intervals</h1>
-  <p>Find the peaks in daily weather data, measure the days between them, and let two versions of
-  Euclid's algorithm look for a hidden cycle.</p>
-  <div class="formula"><span>gcd(a, b) = gcd(b, a mod b)</span></div>
-</div>
-""", unsafe_allow_html=True)
+st.title("Finding Weather Cycles with the GCD of Peak Intervals")
+st.caption("Iterative vs recursive Euclidean algorithm. Peaks in daily weather data are found, the gaps between "
+           "peaks are measured in days, and the GCD of the gaps is computed with both algorithms.")
 
 sources = []
 if os.path.exists(BUNDLED):
     sources.append("Bundled dataset (weatherHistory.csv)")
 sources += ["Upload a CSV file", "Result of the C++ program (no file needed)"]
 
-series = None
-with st.container(border=True):
-    st.markdown('<div class="panel-title">Control panel</div>', unsafe_allow_html=True)
-    source = st.radio("Data source", sources, horizontal=True)
+with st.sidebar:
+    st.header("Data")
+    source = st.radio("Data source", sources)
+    series = None
     if source != sources[-1]:
-        raw = None
         if source.startswith("Bundled"):
             with open(BUNDLED, "rb") as f:
                 raw = f.read()
@@ -303,19 +218,17 @@ with st.container(border=True):
             cols = list(df.columns)
             guess = next((i for i, c in enumerate(cols) if any(w in c.lower() for w in ("temp", "rain", "hujan"))),
                          1 if len(cols) > 1 else 0)
-            c1, c2, c3 = st.columns(3)
-            date_col = c1.selectbox("Date column", cols, index=0)
-            value_col = c2.selectbox("Value column", cols, index=guess)
-            agg = c3.radio("Combine rows of the same day by", ["Maximum", "Average", "Sum"], horizontal=True,
+            date_col = st.selectbox("Date column", cols, index=0)
+            value_col = st.selectbox("Value column", cols, index=guess)
+            agg = st.radio("Combine rows of the same day by", ["Maximum", "Average", "Sum"],
                            help="Use Sum for rainfall, Maximum or Average for temperature.")
             series = daily_series(df, date_col, value_col, agg)
             if len(series) < 3:
                 st.error("No valid rows. Check the date and value columns.")
                 series = None
-    off = source == sources[-1]
-    p1, p2 = st.columns(2)
-    window = p1.slider("Peak window (± days)", 1, 60, 7, disabled=off)
-    percent = p2.slider("Minimum percentile", 0, 99, 90, disabled=off)
+    st.header("Peak detection")
+    window = st.slider("Window (± days)", 1, 60, 7)
+    percent = st.slider("Minimum percentile", 0, 99, 90)
 
 # Peaks
 threshold, peak_df, peak_idx = None, None, []
@@ -325,7 +238,7 @@ if series is not None:
 elif source == sources[-1]:
     peak_df = peaks_table([p[0] for p in PEAKS], [p[1] for p in PEAKS])
 
-tab1, tab2, tab3, tab4 = st.tabs(["Data & Peaks", "GCD", "Benchmark", "Why O(log)"])
+tab1, tab2, tab3, tab4 = st.tabs(["1. Data & Peaks", "2. GCD", "3. Benchmark", "4. Why O(log(min(a, b)))"])
 
 # =====================================================================
 #  TAB 1
@@ -340,8 +253,8 @@ with tab1:
             c2.metric("Peaks found", len(peak_idx))
             c3.metric("Threshold", f"{threshold:.2f}")
             fig, ax = plt.subplots(figsize=(10, 3.6))
-            ax.plot(series.index, series.values, lw=0.8, label="Daily value", color=GREEN)
-            ax.scatter(series.index[peak_idx], series.values[peak_idx], color=RED, s=22, zorder=3, label="Peaks")
+            ax.plot(series.index, series.values, lw=0.8, label="Daily value", color="#2a7ae4")
+            ax.scatter(series.index[peak_idx], series.values[peak_idx], color="#d6322c", s=22, zorder=3, label="Peaks")
             ax.set_xlabel("Date")
             ax.set_ylabel("Value")
             ax.grid(alpha=0.3)
@@ -421,7 +334,7 @@ with tab3:
     with c4:
         b = cpp[cpp.experiment == "B_magnitude"]
         fig, ax = plt.subplots(figsize=(6, 3.4))
-        ax.plot(b["param"], b["avg_steps"], "o-", color=MUTED)
+        ax.plot(b["param"], b["avg_steps"], "o-", color="gray")
         ax.set_title("Average number of steps (experiment B)")
         ax.set_xlabel("digits of a and b")
         ax.set_ylabel("modulo steps")
@@ -469,5 +382,3 @@ which is O(log(min(a, b))).
 **Worst case.** Two consecutive Fibonacci numbers: gcd(F(k+1), F(k)) takes k − 1 steps, for example gcd(89, 55) takes 9
 steps. Lamé's theorem: at most 5 steps per decimal digit of the smaller number.
 """)
-
-st.markdown('<div class="foot">Iterative vs recursive Euclidean algorithm · O(log(min(a, b)))</div>', unsafe_allow_html=True)
